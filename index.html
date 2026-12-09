@@ -281,12 +281,16 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:24px}
   </div>
  </section>
 </main>
-<footer>سامانه مدیریت ساختمان · متصل به دیتابیس ابری آریانت</footer>
+<footer>سامانه مدیریت ساختمان · متصل به دیتابیس ابری گوگل</footer>
 </div>
 
 <script>
-const API_URL = 'https://td5zwyxxgz46qbpd7v19.baas.ariant.app/rest/v1'; 
-const API_KEY = 'eyJhbGciOiJFUzI1NiIsImtpZCI6ImtfYmMzZDVkNDNiOGEwM2ZhYiIsInR5cCI6IkpXVCJ9.eyJleHAiOjIxMTIwNzgwOTUsImlhdCI6MTc5NjcxODA5NSwiaXNzIjoiaHR0cHM6Ly90ZDV6d3l4eGd6NDZxYnBkN3YxOS5iYWFzLmFyaWFuZXQuYXBwL2F1dGgvdjEiLCJyZWYiOiJ0ZDV6d3l4eGd6NDZxYnBkN3YxOSIsInJvbGUiOiJhbm9uIn0.GG1lnG5h3iF-3ghqJG3LWcht6xCOmHNAL3UR9JLLN4PYdDSPteWe_lEcEXq4g_5vaQ-YfewFcM1B30oaMMLVvw'; 
+/* ========================================================
+   تنظیمات اتصال به دیتابیس گوگل (Apps Script)
+   ======================================================== */
+// 🔴 لینک Web app URL که از گوگل گرفتی را اینجا بین دو کوتیشن بگذار:
+const SCRIPT_URL = 'اینجا_لینک_گوگل_را_بگذار'; 
+/* ======================================================== */
 
 const SESSION_KEY='b8_session_v3';
 const MONTH_NAMES=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
@@ -306,22 +310,11 @@ async function loadFromDB(manual=false){
   if(manual && btn) btn.innerText = 'در حال دریافت...';
   
   try {
-    let res = await fetch(`${API_URL}/building_state?id=eq.1`, {
-      headers: {
-        'apikey': API_KEY,
-        'Authorization': `Bearer ${API_KEY}`
-      }
-    });
-    
-    if(!res.ok) {
-      let txt = await res.text();
-      throw new Error(`HTTP ${res.status}: ${txt}`);
-    }
-    
+    let res = await fetch(SCRIPT_URL + '?t=' + Date.now()); 
     let data = await res.json();
     
-    if (data && data.length > 0 && data[0].data && Object.keys(data[0].data).length > 0) {
-      let x = data[0].data;
+    if (data && data.units) {
+      let x = data;
       x.units = (x.units||defaults.units).map((u,i)=>({...defaults.units[i],...u,people:Number(u.people||0)}));
       ['payments','expenses','waterBills','notices','activity','adjustments'].forEach(k=>{x[k]=x[k]||[]});
       x.openingBalances = x.openingBalances || {building:0,water:0};
@@ -339,7 +332,7 @@ async function loadFromDB(manual=false){
     }
   } catch(e) {
     console.error('Load error:', e);
-    if(manual) alert('خطای دریافت اطلاعات:\n' + e.message);
+    if(manual) alert('خطای دریافت اطلاعات از سرور گوگل:\n' + e.message);
   } finally {
     if(manual && btn) btn.innerText = '🔄 به‌روزرسانی';
   }
@@ -347,25 +340,15 @@ async function loadFromDB(manual=false){
 
 async function saveToDB(){
   try {
-    // استفاده از on_conflict=id برای اطمینان از آپدیت رکورد موجود
-    let res = await fetch(`${API_URL}/building_state?on_conflict=id`, {
+    let res = await fetch(SCRIPT_URL, {
       method: 'POST',
-      headers: {
-        'apikey': API_KEY,
-        'Authorization': `Bearer ${API_KEY}`,
-        'Content-Type': 'application/json',
-        'Prefer': 'resolution=merge-duplicates'
-      },
-      body: JSON.stringify({ id: 1, data: db })
+      headers: { 'Content-Type': 'text/plain' }, 
+      body: JSON.stringify(db)
     });
-    
-    if(!res.ok) {
-      let errText = await res.text();
-      throw new Error(`کد ${res.status} - ${errText}`);
-    }
+    if(!res.ok) throw new Error('Network response was not ok');
   } catch(e) {
     console.error('Save error:', e);
-    alert('خطای دقیق دیتابیس:\n\n' + e.message + '\n\nلطفا از این خطا اسکرین‌شات بگیرید.');
+    alert('خطا در ذخیره‌سازی!\n' + e.message);
   }
 }
 
