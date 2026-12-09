@@ -335,11 +335,11 @@ async function loadFromDB(manual=false){
     
     if(manual) {
       render();
-      alert('اطلاعات با موفقیت از سرور دریافت شد.');
+      alert('اطلاعات با موفقیت دریافت شد.');
     }
   } catch(e) {
     console.error('Load error:', e);
-    if(manual) alert('خطای دریافت اطلاعات از سرور:\n' + e.message);
+    if(manual) alert('خطای دریافت اطلاعات:\n' + e.message);
   } finally {
     if(manual && btn) btn.innerText = '🔄 به‌روزرسانی';
   }
@@ -347,7 +347,8 @@ async function loadFromDB(manual=false){
 
 async function saveToDB(){
   try {
-    let res = await fetch(`${API_URL}/building_state`, {
+    // استفاده از on_conflict=id برای اطمینان از آپدیت رکورد موجود
+    let res = await fetch(`${API_URL}/building_state?on_conflict=id`, {
       method: 'POST',
       headers: {
         'apikey': API_KEY,
@@ -358,10 +359,9 @@ async function saveToDB(){
       body: JSON.stringify({ id: 1, data: db })
     });
     
-    // اگر سرور خطا داد، متن خطا را می‌گیریم
     if(!res.ok) {
       let errText = await res.text();
-      throw new Error(`HTTP ${res.status} - ${errText}`);
+      throw new Error(`کد ${res.status} - ${errText}`);
     }
   } catch(e) {
     console.error('Save error:', e);
