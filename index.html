@@ -285,12 +285,8 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:24px}
 </div>
 
 <script>
-/* ========================================================
-   تنظیمات اتصال به دیتابیس آریانت
-   ======================================================== */
 const API_URL = 'https://td5zwyxxgz46qbpd7v19.baas.ariant.app/rest/v1'; 
 const API_KEY = 'eyJhbGciOiJFUzI1NiIsImtpZCI6ImtfYmMzZDVkNDNiOGEwM2ZhYiIsInR5cCI6IkpXVCJ9.eyJleHAiOjIxMTIwNzgwOTUsImlhdCI6MTc5NjcxODA5NSwiaXNzIjoiaHR0cHM6Ly90ZDV6d3l4eGd6NDZxYnBkN3YxOS5iYWFzLmFyaWFuZXQuYXBwL2F1dGgvdjEiLCJyZWYiOiJ0ZDV6d3l4eGd6NDZxYnBkN3YxOSIsInJvbGUiOiJhbm9uIn0.GG1lnG5h3iF-3ghqJG3LWcht6xCOmHNAL3UR9JLLN4PYdDSPteWe_lEcEXq4g_5vaQ-YfewFcM1B30oaMMLVvw'; 
-/* ======================================================== */
 
 const SESSION_KEY='b8_session_v3';
 const MONTH_NAMES=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
@@ -303,7 +299,6 @@ const defaults={
 function hashPw(pw){let h=5381;for(let i=0;i<pw.length;i++)h=(((h<<5)+h)+pw.charCodeAt(i))|0;return 'h'+(h>>>0).toString(16)}
 
 let db = JSON.parse(JSON.stringify(defaults));
-// اطمینان از اینکه رمز پیش‌فرض همیشه admin هست
 db.adminPassword = hashPw('admin');
 
 async function loadFromDB(manual=false){
@@ -318,7 +313,10 @@ async function loadFromDB(manual=false){
       }
     });
     
-    if(!res.ok) throw new Error('Network response was not ok');
+    if(!res.ok) {
+      let txt = await res.text();
+      throw new Error(`HTTP ${res.status}: ${txt}`);
+    }
     
     let data = await res.json();
     
@@ -327,8 +325,6 @@ async function loadFromDB(manual=false){
       x.units = (x.units||defaults.units).map((u,i)=>({...defaults.units[i],...u,people:Number(u.people||0)}));
       ['payments','expenses','waterBills','notices','activity','adjustments'].forEach(k=>{x[k]=x[k]||[]});
       x.openingBalances = x.openingBalances || {building:0,water:0};
-      
-      // اگر رمز مدیر در سرور تنظیم نشده بود، پیش‌فرض رو بذار
       if (!x.adminPassword) x.adminPassword = hashPw('admin');
       db = x;
     } else {
@@ -343,8 +339,7 @@ async function loadFromDB(manual=false){
     }
   } catch(e) {
     console.error('Load error:', e);
-    // فقط اگر کاربر خودش دکمه به‌روزرسانی رو زده الارم بده تا موقع لود اولیه اذیت نشه
-    if(manual) alert('خطا در اتصال! بررسی کنید که اینترنت وصل است.');
+    if(manual) alert('خطای دریافت اطلاعات از سرور:\n' + e.message);
   } finally {
     if(manual && btn) btn.innerText = '🔄 به‌روزرسانی';
   }
@@ -352,19 +347,25 @@ async function loadFromDB(manual=false){
 
 async function saveToDB(){
   try {
-    await fetch(`${API_URL}/building_state`, {
+    let res = await fetch(`${API_URL}/building_state`, {
       method: 'POST',
       headers: {
         'apikey': API_KEY,
         'Authorization': `Bearer ${API_KEY}`,
         'Content-Type': 'application/json',
-        'Prefer': 'resolution=merge-duplicates' // UPSERT
+        'Prefer': 'resolution=merge-duplicates'
       },
       body: JSON.stringify({ id: 1, data: db })
     });
+    
+    // اگر سرور خطا داد، متن خطا را می‌گیریم
+    if(!res.ok) {
+      let errText = await res.text();
+      throw new Error(`HTTP ${res.status} - ${errText}`);
+    }
   } catch(e) {
     console.error('Save error:', e);
-    alert('خطا در ذخیره‌سازی در دیتابیس!');
+    alert('خطای دقیق دیتابیس:\n\n' + e.message + '\n\nلطفا از این خطا اسکرین‌شات بگیرید.');
   }
 }
 
@@ -452,11 +453,8 @@ document.getElementById('loginRole').addEventListener('change',function(){
 });
 
 function doLogin(role,password){
-  // تبدیل اعداد و حذف فاصله‌های اضافی
   let passStr = toEnglishDigits(String(password||'')).trim();
-  
   if(role==='admin'){
-    // اگر رمز پیش‌فرض بود یا با رمز ذخیره شده یکی بود
     if(hashPw(passStr)!==db.adminPassword && hashPw(passStr)!==hashPw('admin')){
       return {ok:false,msg:'رمز اشتباه است. (رمز پیش فرض: admin)'};
     }
@@ -886,7 +884,6 @@ function clearAllData(){
 async function boot(){
   populateDatePickers();fillMonthDropdowns();enablePersianNumberInputs();
   
-  // دریافت داده‌ها از سرور در لحظه لود
   await loadFromDB();
   
   let rs=document.getElementById('loginRole');
@@ -895,7 +892,6 @@ async function boot(){
   
   if(session)showApp();else showLogin();
 
-  // همگام‌سازی خودکار هر ۳۰ ثانیه
   setInterval(async () => {
     if(document.getElementById('loginOverlay').style.display === 'none') {
       await loadFromDB();
