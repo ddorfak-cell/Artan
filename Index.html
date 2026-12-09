@@ -1,0 +1,909 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مدیریت ساختمان هشت‌واحدی</title>
+<style>
+:root{--navy:#183247;--navy2:#24465d;--bg:#f3f6f8;--card:#fff;--text:#20313d;--muted:#71808a;--line:#e4eaee;--teal:#138b78;--blue:#0369a1;--red:#c75454;--shadow:0 8px 26px #1832470d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;font-size:14px}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;background:var(--navy);color:#fff}button.secondary{background:#eaf0f3;color:var(--navy)}button.danger{background:#fff0f0;color:var(--red)}button.small{padding:7px 10px;font-size:12px}
+header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;padding:22px max(18px,calc((100% - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:#ffffff20;display:grid;place-items:center;font-size:23px}.brand h1{font-size:18px;margin:0 0 5px}.brand p{margin:0;color:#d4e0e7;font-size:12px}.head-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.pill{border:1px solid #ffffff45;border-radius:30px;padding:7px 11px;font-size:12px}
+.wrap{max-width:1180px;margin:22px auto;padding:0 16px}
+nav{display:flex;gap:7px;overflow:auto;padding:5px 0 14px}nav button{white-space:nowrap;background:#e8eef2;color:#435563}nav button.active{background:var(--navy);color:white}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}.stat{padding:16px}.stat .label{color:var(--muted);font-size:12px}.stat strong{display:block;font-size:22px;margin:10px 0 4px}.stat small{color:var(--muted);font-size:11px}
+.panel{padding:17px;margin-top:15px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:13px}.panel h2{font-size:16px;margin:0}.muted{color:var(--muted)}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:400px}th,td{text-align:right;padding:11px 9px;border-bottom:1px solid var(--line);font-size:12.5px}th{color:var(--muted);font-weight:normal;background:#fafcfd}tr:last-child td{border-bottom:0}
+.tag{display:inline-block;border-radius:30px;padding:5px 10px;font-size:11px;font-weight:bold}.tag.debtor{background:#fff0f0;color:#b34848}.tag.creditor{background:#eaf5f2;color:#187765}.tag.settled{background:#f0f0f0;color:#666}
+.badge{display:inline-block;padding:3px 8px;border-radius:20px;font-size:10px;margin-right:4px}.badge.charge{background:#fff4df;color:#94651c}.badge.water{background:#e0f4ff;color:#0369a1}.badge.expense{background:#f0f0f0;color:#555}
+input,select,textarea{width:100%;border:1px solid #dce4e9;border-radius:10px;padding:10px;background:#fff;color:var(--text);outline:none}input:focus,select:focus{border-color:#6b9db2}label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field.full{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.empty{padding:24px;text-align:center;color:var(--muted)}
+.date-row{display:grid;grid-template-columns:1fr 1.5fr;gap:6px}
+.view{display:none}.view.active{display:block}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:24px}
+.login-overlay{position:fixed;inset:0;background:linear-gradient(135deg,var(--navy),var(--navy2));display:grid;place-items:center;z-index:9999;padding:20px;overflow:auto}
+.login-box{background:#fff;border-radius:20px;padding:30px 26px;max-width:400px;width:100%;box-shadow:0 20px 60px #0004}
+.login-box .logo-big{font-size:52px;text-align:center;margin-bottom:8px}
+.login-box h2{margin:0 0 5px;color:var(--navy);font-size:20px;text-align:center}
+.login-box .sub{color:var(--muted);font-size:12px;text-align:center;margin:0 0 18px}
+.login-box .field{margin-bottom:12px}
+.login-box .login-btn{width:100%;padding:12px;margin-top:8px;font-weight:bold}
+.login-error{display:none;background:#fff0f0;color:var(--red);padding:10px;border-radius:10px;font-size:12px;margin-bottom:12px;line-height:1.8}
+.login-hint{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:11px;line-height:1.9;color:var(--muted);text-align:center}
+.unit-hero{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:16px;padding:22px;margin-top:15px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.unit-hero h2{margin:0;font-size:22px;color:#fff}
+.unit-hero .status-big{font-size:14px;font-weight:bold;padding:10px 18px;border-radius:30px;background:#fff;color:var(--navy)}
+.unit-hero .status-big.debtor{background:#ff4a4a;color:#fff}
+.unit-hero .status-big.creditor{background:#12b886;color:#fff}
+.unit-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.unit-card .head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.unit-card .head h3{margin:0;font-size:15px;color:var(--navy)}
+.unit-card .head .owner{color:var(--muted);font-size:12px;font-weight:normal}
+.breakdown-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bd-box{padding:12px;border-radius:10px;font-size:12px}
+.bd-box.debits{background:#fff8f8;border:1px solid #ffe0e0}
+.bd-box.credits{background:#f0fbf7;border:1px solid #d4f0e0}
+.bd-box .bd-title{font-weight:bold;margin-bottom:8px;font-size:12px;display:flex;justify-content:space-between;align-items:center}
+.bd-box .bd-title.debit{color:var(--red)}
+.bd-box .bd-title.credit{color:var(--teal)}
+.bd-row{display:flex;justify-content:space-between;padding:4px 0;line-height:1.7}
+.bd-row.total{border-top:1px dashed #ddd;padding-top:8px;margin-top:6px;font-weight:bold}
+.bd-row .lbl{color:var(--muted)}
+.bd-row .val{font-weight:bold}
+.fund-status{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.fund-box{background:#fafcfd;border:1px solid var(--line);border-radius:10px;padding:10px}
+.fund-box .f-title{font-size:11px;font-weight:bold;color:var(--navy);margin-bottom:6px}
+.fund-box .f-row{display:flex;justify-content:space-between;font-size:11px;padding:2px 0;color:var(--muted)}
+.fund-box .f-row b{color:var(--text)}
+.danger-zone{border:2px solid var(--red)!important}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.grid3{grid-template-columns:1fr 1fr}.grid2,.breakdown-grid,.fund-status{grid-template-columns:1fr}}
+@media(max-width:480px){header{padding:17px}.wrap{margin:14px auto}.grid{gap:9px}.grid3{grid-template-columns:1fr}.stat{padding:12px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.head-actions{width:100%}.head-actions button{flex:1;font-size:11px;padding:6px 8px}}
+</style>
+</head>
+<body>
+
+<div id="loginOverlay" class="login-overlay">
+  <div class="login-box">
+    <div class="logo-big">🏢</div>
+    <h2>سامانه مدیریت ساختمان</h2>
+    <p class="sub">ساختمان ۸ واحدی</p>
+    <div id="loginError" class="login-error"></div>
+    <form id="loginForm">
+      <div class="field"><label>نقش</label><select name="role" id="loginRole"></select></div>
+      <div class="field" id="passwordField"><label>رمز مدیر</label><input name="password" type="password" placeholder="admin"></div>
+      <button class="login-btn">ورود</button>
+    </form>
+    <p class="login-hint">رمز پیش‌فرض مدیر: <b>admin</b></p>
+  </div>
+</div>
+
+<div id="appMain" style="display:none">
+<header>
+ <div class="brand"><div class="logo">🏢</div><div><h1>مدیریت ساختمان</h1><p>ساختمان ۸ واحدی</p></div></div>
+ <div class="head-actions">
+   <span class="pill" id="roleLabel">—</span>
+   <button class="secondary small" onclick="loadFromDB(true)" style="background:#d4e0e7;color:#183247">🔄 به‌روزرسانی</button>
+   <button class="secondary small admin-only" onclick="changePassword()">🔐 تغییر رمز</button>
+   <button class="danger small admin-only" onclick="clearAllData()">🗑️ پاک کردن</button>
+   <button class="secondary small" onclick="logout()">خروج</button>
+ </div>
+</header>
+<main class="wrap">
+ <nav id="nav">
+  <button class="active admin-only" data-view="dashboard">داشبورد</button>
+  <button class="admin-only" data-view="units">واحدها</button>
+  <button class="admin-only" data-view="finance">مالی</button>
+  <button class="admin-only" data-view="expenses">هزینه‌ها</button>
+  <button data-view="unitHome" class="unit-only">خانه من</button>
+  <button data-view="notices">اطلاعیه‌ها</button>
+  <button class="admin-only" data-view="reports">گزارش‌ها</button>
+ </nav>
+
+ <!-- DASHBOARD -->
+ <section id="dashboard" class="view active">
+  <div class="grid">
+   <div class="stat"><span class="label">تعداد واحدها</span><strong>۸</strong></div>
+   <div class="stat"><span class="label">کل پرداخت‌ها</span><strong id="paidStat">۰</strong><small>تومان</small></div>
+   <div class="stat"><span class="label">کل هزینه‌ها</span><strong id="expenseStat">۰</strong><small>تومان</small></div>
+   <div class="stat"><span class="label">کل قبض آب</span><strong id="waterStat">۰</strong><small>تومان</small></div>
+  </div>
+  <div class="grid2">
+   <div class="panel">
+    <div class="panel-head">
+     <h2>🏠 صندوق ساختمان</h2>
+     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+      <span class="muted" id="bldMonthLabel">—</span>
+      <button class="secondary small" onclick="adjustFundBalance('building')">🔧 اصلاح موجودی</button>
+     </div>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:9px">
+     <div class="stat"><span class="label">ماه قبل</span><strong id="bldCarry" style="font-size:16px">۰</strong></div>
+     <div class="stat"><span class="label">دریافتی (شارژ)</span><strong id="bldReceipts" style="font-size:16px;color:var(--teal)">۰</strong></div>
+     <div class="stat"><span class="label">هزینه‌ها</span><strong id="bldCosts" style="font-size:16px;color:var(--red)">۰</strong></div>
+     <div class="stat"><span class="label">پایان ماه</span><strong id="bldClosing" style="font-size:16px">۰</strong></div>
+    </div>
+   </div>
+   <div class="panel">
+    <div class="panel-head">
+     <h2>💧 صندوق آب</h2>
+     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+      <span class="muted" id="wtrMonthLabel">—</span>
+      <button class="secondary small" onclick="adjustFundBalance('water')">🔧 اصلاح موجودی</button>
+     </div>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:9px">
+     <div class="stat"><span class="label">ماه قبل</span><strong id="wtrCarry" style="font-size:16px">۰</strong></div>
+     <div class="stat"><span class="label">دریافتی (آب)</span><strong id="wtrReceipts" style="font-size:16px;color:var(--teal)">۰</strong></div>
+     <div class="stat"><span class="label">قبض آب</span><strong id="wtrCosts" style="font-size:16px;color:var(--red)">۰</strong></div>
+     <div class="stat"><span class="label">پایان ماه</span><strong id="wtrClosing" style="font-size:16px">۰</strong></div>
+    </div>
+   </div>
+  </div>
+  
+  <div class="panel">
+    <div class="panel-head"><h2>وضعیت واحدها (آب و ساختمان جدا)</h2></div>
+    <div id="dashUnits"></div>
+  </div>
+  
+  <div class="panel"><div class="panel-head"><h2>آخرین فعالیت‌ها</h2></div><div id="activity" class="muted">هنوز فعالیتی نیست.</div></div>
+ </section>
+
+ <!-- UNITS -->
+ <section id="units" class="view">
+  <div id="unitList"></div>
+ </section>
+
+ <!-- FINANCE -->
+ <section id="finance" class="view">
+  <div class="panel">
+   <div class="panel-head"><h2>💧 ثبت قبض آب</h2></div>
+   <form id="waterForm" class="form-grid">
+    <div class="field"><label>تاریخ شروع</label><div class="date-row" data-date="start"><select class="date-day"></select><select class="date-month"></select></div></div>
+    <div class="field"><label>تاریخ پایان</label><div class="date-row" data-date="end"><select class="date-day"></select><select class="date-month"></select></div></div>
+    <div class="field"><label>مبلغ کل قبض</label><input name="total" class="persian-number" inputmode="numeric" required></div>
+    <div class="field"><label>ماه حسابداری</label><select class="month-only" name="month"></select></div>
+    <div class="field full"><button class="secondary">ذخیره و محاسبه سهم</button></div>
+   </form>
+   <div id="waterBillsList" class="table-wrap" style="margin-top:12px"></div>
+  </div>
+
+  <div class="panel">
+   <div class="panel-head"><h2>💵 ثبت پرداخت</h2></div>
+   <form id="paymentForm" class="form-grid">
+    <div class="field"><label>واحد</label><select name="unit" required class="unitOptions"></select></div>
+    <div class="field"><label>نوع پرداخت</label><select name="kind"><option value="شارژ">شارژ ساختمان</option><option value="آب">آب</option></select></div>
+    <div class="field"><label>مبلغ (تومان)</label><input name="amount" type="text" inputmode="numeric" class="persian-number" required></div>
+    <div class="field"><label>تاریخ پرداخت</label><div class="date-row" data-date="date"><select class="date-day"></select><select class="date-month"></select></div></div>
+    <div class="field"><label>ماه بابت</label><select class="month-only" name="month"></select></div>
+    <div class="field"><label>توضیحات</label><input name="note"></div>
+    <div class="field full"><button>ثبت پرداخت</button></div>
+   </form>
+  </div>
+  <div class="panel"><div class="panel-head"><h2>سوابق پرداخت</h2></div><div class="table-wrap"><table><thead><tr><th>واحد</th><th>نوع</th><th>مبلغ</th><th>ماه</th><th>توضیحات</th><th>عملیات</th></tr></thead><tbody id="paymentRows"></tbody></table></div></div>
+ </section>
+
+ <!-- EXPENSES -->
+ <section id="expenses" class="view">
+  <div class="panel"><div class="panel-head"><h2>ثبت هزینه ساختمان</h2><span class="muted">بین همه واحدها به نسبت نفرات</span></div>
+   <form id="expenseForm" class="form-grid">
+    <div class="field"><label>دسته</label><select name="category" required><option>نظافت</option><option>آسانسور</option><option>تعمیرات</option><option>برق مشاعات</option><option>گاز مشاعات</option><option>سایر</option></select></div>
+    <div class="field"><label>شرح</label><input name="title" required></div>
+    <div class="field"><label>مبلغ (تومان)</label><input name="amount" type="text" inputmode="numeric" class="persian-number" required></div>
+    <div class="field"><label>تاریخ</label><div class="date-row" data-date="date"><select class="date-day"></select><select class="date-month"></select></div></div>
+    <div class="field full"><label>توضیحات</label><input name="note"></div>
+    <div class="field full"><button>ثبت هزینه</button></div>
+   </form>
+  </div>
+  <div class="panel"><div class="panel-head"><h2>فهرست هزینه‌ها</h2></div><div class="table-wrap"><table><thead><tr><th>دسته</th><th>شرح</th><th>مبلغ</th><th>تاریخ</th><th>عملیات</th></tr></thead><tbody id="expenseRows"></tbody></table></div></div>
+ </section>
+
+ <!-- UNIT HOME -->
+ <section id="unitHome" class="view">
+  <div id="unitHero" class="unit-hero"></div>
+  <div class="grid2">
+   <div class="panel">
+    <div class="panel-head"><h2>🏠 صندوق ساختمان</h2></div>
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:9px">
+     <div class="stat"><span class="label">موجودی پایان ماه قبل</span><strong id="uBldCarry" style="font-size:16px">۰</strong></div>
+     <div class="stat"><span class="label">دریافتی این ماه</span><strong id="uBldReceipts" style="font-size:16px;color:var(--teal)">۰</strong></div>
+     <div class="stat"><span class="label">هزینه این ماه</span><strong id="uBldCosts" style="font-size:16px;color:var(--red)">۰</strong></div>
+     <div class="stat"><span class="label">موجودی پایان ماه</span><strong id="uBldClosing" style="font-size:16px">۰</strong></div>
+    </div>
+   </div>
+   <div class="panel">
+    <div class="panel-head"><h2>💧 صندوق آب</h2></div>
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:9px">
+     <div class="stat"><span class="label">موجودی پایان ماه قبل</span><strong id="uWtrCarry" style="font-size:16px">۰</strong></div>
+     <div class="stat"><span class="label">دریافتی این ماه</span><strong id="uWtrReceipts" style="font-size:16px;color:var(--teal)">۰</strong></div>
+     <div class="stat"><span class="label">قبض این ماه</span><strong id="uWtrCosts" style="font-size:16px;color:var(--red)">۰</strong></div>
+     <div class="stat"><span class="label">موجودی پایان ماه</span><strong id="uWtrClosing" style="font-size:16px">۰</strong></div>
+    </div>
+   </div>
+  </div>
+  
+  <div class="panel">
+   <div class="panel-head"><h2>📋 حساب من (کاملاً تفکیک شده)</h2></div>
+   <div id="myBreakdown" class="grid2"></div>
+  </div>
+
+  <div class="panel">
+   <div class="panel-head"><h2>🧾 ریز بدهی‌ها و پرداختی‌های من</h2></div>
+   <div class="table-wrap"><table>
+     <thead><tr><th>ماه</th><th>شرح</th><th>نوع</th><th>بدهی</th><th>پرداختی</th></tr></thead>
+     <tbody id="myLedgerRows"></tbody>
+   </table></div>
+  </div>
+ </section>
+
+ <!-- NOTICES -->
+ <section id="notices" class="view">
+  <div class="panel admin-only"><div class="panel-head"><h2>ثبت اطلاعیه</h2></div><form id="noticeForm" class="form-grid"><div class="field full"><label>عنوان</label><input name="title" required></div><div class="field full"><label>متن</label><textarea name="body" rows="4" required></textarea></div><div class="field full"><button>انتشار</button></div></form></div>
+  <div class="panel"><div class="panel-head"><h2>اطلاعیه‌ها</h2></div><div id="noticeList"></div></div>
+ </section>
+
+ <!-- REPORTS -->
+ <section id="reports" class="view">
+  <div class="panel"><div class="panel-head"><h2>گزارش ماهانه</h2><button class="secondary small" onclick="exportCSV()">CSV</button></div>
+   <div class="form-grid" style="margin-bottom:14px">
+    <div class="field"><label>ماه گزارش</label><select class="month-only" id="reportMonth"></select></div>
+   </div>
+   <div class="grid2">
+    <div>
+     <h3 style="margin:0 0 9px;font-size:14px">🏠 صندوق ساختمان</h3>
+     <div class="grid" style="grid-template-columns:1fr 1fr;gap:9px">
+      <div class="stat"><span class="label">موجودی ماه قبل</span><strong id="rBldCarry" style="font-size:16px">۰</strong></div>
+      <div class="stat"><span class="label">دریافتی</span><strong id="rBldReceipts" style="font-size:16px;color:var(--teal)">۰</strong></div>
+      <div class="stat"><span class="label">هزینه</span><strong id="rBldCosts" style="font-size:16px;color:var(--red)">۰</strong></div>
+      <div class="stat"><span class="label">پایان ماه</span><strong id="rBldClosing" style="font-size:16px">۰</strong></div>
+     </div>
+     <div class="actions"><button class="secondary small" onclick="adjustFundBalance('building')">🔧 اصلاح موجودی ماه قبل</button></div>
+    </div>
+    <div>
+     <h3 style="margin:0 0 9px;font-size:14px">💧 صندوق آب</h3>
+     <div class="grid" style="grid-template-columns:1fr 1fr;gap:9px">
+      <div class="stat"><span class="label">موجودی ماه قبل</span><strong id="rWtrCarry" style="font-size:16px">۰</strong></div>
+      <div class="stat"><span class="label">دریافتی</span><strong id="rWtrReceipts" style="font-size:16px;color:var(--teal)">۰</strong></div>
+      <div class="stat"><span class="label">قبض آب</span><strong id="rWtrCosts" style="font-size:16px;color:var(--red)">۰</strong></div>
+      <div class="stat"><span class="label">پایان ماه</span><strong id="rWtrClosing" style="font-size:16px">۰</strong></div>
+     </div>
+     <div class="actions"><button class="secondary small" onclick="adjustFundBalance('water')">🔧 اصلاح موجودی ماه قبل</button></div>
+    </div>
+   </div>
+   <div class="actions">
+    <button class="secondary small" onclick="setOpeningBalance('building')">ثبت موجودی اولیه ساختمان</button>
+    <button class="secondary small" onclick="setOpeningBalance('water')">ثبت موجودی اولیه آب</button>
+   </div>
+  </div>
+  <div class="panel"><div class="panel-head"><h2>تاریخچه اصلاحات</h2></div><div id="adjustmentsList"></div></div>
+  <div class="panel danger-zone">
+   <div class="panel-head"><h2 style="color:var(--red)">🗑️ پاک کردن همه اطلاعات</h2></div>
+   <p class="muted" style="line-height:1.9;margin:0 0 12px">همه داده‌ها پاک می‌شود. برگشت‌پذیر نیست.</p>
+   <div class="actions" style="margin-top:0"><button class="danger" onclick="clearAllData()">🗑️ پاک کردن همه اطلاعات</button></div>
+  </div>
+ </section>
+</main>
+<footer>سامانه مدیریت ساختمان · متصل به دیتابیس ابری آریانت</footer>
+</div>
+
+<script>
+/* ========================================================
+   تنظیمات اتصال به دیتابیس آریانت
+   ======================================================== */
+const API_URL = 'https://td5zwyxxgz46qbpd7v19.baas.ariant.app/rest/v1'; 
+const API_KEY = 'eyJhbGciOiJFUzI1NiIsImtpZCI6ImtfYmMzZDVkNDNiOGEwM2ZhYiIsInR5cCI6IkpXVCJ9.eyJleHAiOjIxMTIwNzgwOTUsImlhdCI6MTc5NjcxODA5NSwiaXNzIjoiaHR0cHM6Ly90ZDV6d3l4eGd6NDZxYnBkN3YxOS5iYWFzLmFyaWFuZXQuYXBwL2F1dGgvdjEiLCJyZWYiOiJ0ZDV6d3l4eGd6NDZxYnBkN3YxOSIsInJvbGUiOiJhbm9uIn0.GG1lnG5h3iF-3ghqJG3LWcht6xCOmHNAL3UR9JLLN4PYdDSPteWe_lEcEXq4g_5vaQ-YfewFcM1B30oaMMLVvw'; 
+/* ======================================================== */
+
+const SESSION_KEY='b8_session_v3';
+const MONTH_NAMES=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+const defaults={
+  units:Array.from({length:8},(_,i)=>({id:i+1,owner:'',people:0,phone:''})),
+  payments:[], expenses:[], waterBills:[], notices:[],
+  activity:[], openingBalances:{building:0,water:0}, adjustments:[], adminPassword:''
+};
+
+function hashPw(pw){let h=5381;for(let i=0;i<pw.length;i++)h=(((h<<5)+h)+pw.charCodeAt(i))|0;return 'h'+(h>>>0).toString(16)}
+
+let db = JSON.parse(JSON.stringify(defaults));
+// اطمینان از اینکه رمز پیش‌فرض همیشه admin هست
+db.adminPassword = hashPw('admin');
+
+async function loadFromDB(manual=false){
+  let btn = document.querySelector('button[onclick="loadFromDB(true)"]');
+  if(manual && btn) btn.innerText = 'در حال دریافت...';
+  
+  try {
+    let res = await fetch(`${API_URL}/building_state?id=eq.1`, {
+      headers: {
+        'apikey': API_KEY,
+        'Authorization': `Bearer ${API_KEY}`
+      }
+    });
+    
+    if(!res.ok) throw new Error('Network response was not ok');
+    
+    let data = await res.json();
+    
+    if (data && data.length > 0 && data[0].data && Object.keys(data[0].data).length > 0) {
+      let x = data[0].data;
+      x.units = (x.units||defaults.units).map((u,i)=>({...defaults.units[i],...u,people:Number(u.people||0)}));
+      ['payments','expenses','waterBills','notices','activity','adjustments'].forEach(k=>{x[k]=x[k]||[]});
+      x.openingBalances = x.openingBalances || {building:0,water:0};
+      
+      // اگر رمز مدیر در سرور تنظیم نشده بود، پیش‌فرض رو بذار
+      if (!x.adminPassword) x.adminPassword = hashPw('admin');
+      db = x;
+    } else {
+      db = JSON.parse(JSON.stringify(defaults));
+      db.adminPassword = hashPw('admin');
+      await saveToDB(); 
+    }
+    
+    if(manual) {
+      render();
+      alert('اطلاعات با موفقیت از سرور دریافت شد.');
+    }
+  } catch(e) {
+    console.error('Load error:', e);
+    // فقط اگر کاربر خودش دکمه به‌روزرسانی رو زده الارم بده تا موقع لود اولیه اذیت نشه
+    if(manual) alert('خطا در اتصال! بررسی کنید که اینترنت وصل است.');
+  } finally {
+    if(manual && btn) btn.innerText = '🔄 به‌روزرسانی';
+  }
+}
+
+async function saveToDB(){
+  try {
+    await fetch(`${API_URL}/building_state`, {
+      method: 'POST',
+      headers: {
+        'apikey': API_KEY,
+        'Authorization': `Bearer ${API_KEY}`,
+        'Content-Type': 'application/json',
+        'Prefer': 'resolution=merge-duplicates' // UPSERT
+      },
+      body: JSON.stringify({ id: 1, data: db })
+    });
+  } catch(e) {
+    console.error('Save error:', e);
+    alert('خطا در ذخیره‌سازی در دیتابیس!');
+  }
+}
+
+function save(){ saveToDB(); render(); }
+
+function digits(v){return String(v??'').replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)])}
+function toEnglishDigits(v){return String(v??'').replace(/[۰-۹٠-٩]/g,d=>{let i='۰۱۲۳۴۵۶۷۸۹'.indexOf(d);if(i>=0)return String(i);let j='٠١٢٣٤٥٦٧٨٩'.indexOf(d);if(j>=0)return String(j);return d})}
+function money(n){return digits(Number(n||0).toLocaleString('en-US'))}
+function parseAmount(v){return Number(toEnglishDigits(v).replace(/[٬,،\s]/g,''))}
+function formatAmount(n){let num=parseAmount(n);if(!Number.isFinite(num))return '';return digits(num.toLocaleString('en-US'))}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function log(s){db.activity.unshift({text:s,date:new Date().toLocaleString('fa-IR')});db.activity=db.activity.slice(0,12)}
+
+function jalaliParts(iso){if(!iso)return '';let [y,m,d]=iso.slice(0,10).split('-').map(Number);if(!y||!m||!d)return iso;let f=new Intl.DateTimeFormat('en-u-ca-persian-nu-latn',{year:'numeric',month:'2-digit',day:'2-digit'});let a={};f.formatToParts(new Date(Date.UTC(y,m-1,d,12))).forEach(p=>{if(p.type!=='literal')a[p.type]=p.value});return `${a.year}/${a.month}/${a.day}`}
+function currentJalaliYear(){return Number(jalaliParts(new Date().toISOString().slice(0,10)).slice(0,4))}
+function currentJalaliMonth(){return jalaliParts(new Date().toISOString().slice(0,10)).slice(0,7)}
+function jalaliToISO(jy,jm,jd){
+  if(jm===undefined){let s=toEnglishDigits(jy).trim().replace(/[-.]/g,'/');let m=s.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/);if(!m)return '';jy=+m[1];jm=+m[2];jd=+m[3]}
+  if(jm<1||jm>12||jd<1||jd>31)return '';
+  let target=`${jy}/${String(jm).padStart(2,'0')}/${String(jd).padStart(2,'0')}`;
+  let start=Date.UTC(jy+621,2,15),found=null;
+  for(let t=start-45*86400000;t<start+390*86400000;t+=86400000){let d=new Date(t),iso=`${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')}`;if(jalaliParts(iso)===target){found=iso;break}}
+  return found||'';
+}
+function jalaliDisplay(iso){let p=jalaliParts(iso);if(!p)return '';let [y,m,d]=p.split('/');return digits(d+'/'+m)}
+function monthName(ym){if(!ym)return '';let p=ym.split('/');return MONTH_NAMES[Number(p[1])-1]+' '+digits(p[0])}
+function prevJalaliMonth(ym){if(!ym)return '';let [y,m]=ym.split('/').map(Number);m--;if(m<1){m=12;y--;}return `${y}/${String(m).padStart(2,'0')}`}
+function monthFromDate(iso){if(!iso)return '';return jalaliParts(iso).slice(0,7)}
+
+function fillMonthDropdowns(){
+  document.querySelectorAll('.month-only').forEach(sel=>{
+    if(sel.dataset.ready)return;
+    sel.dataset.ready='1';
+    let curY=currentJalaliYear();
+    for(let y=curY-1;y<=curY+1;y++){
+      for(let m=1;m<=12;m++){
+        let val=y+'/'+String(m).padStart(2,'0');
+        let opt=document.createElement('option');
+        opt.value=val;
+        opt.textContent=MONTH_NAMES[m-1]+' '+digits(y);
+        sel.appendChild(opt);
+      }
+    }
+    sel.value=currentJalaliMonth();
+  });
+}
+
+function populateDatePickers(){document.querySelectorAll('.date-row').forEach(row=>{if(row.dataset.ready)return;row.dataset.ready='1';let day=row.querySelector('.date-day'),month=row.querySelector('.date-month');for(let d=1;d<=31;d++){let o=document.createElement('option');o.value=d;o.textContent=digits(d);day.appendChild(o)}MONTH_NAMES.forEach((n,i)=>{let o=document.createElement('option');o.value=i+1;o.textContent=n;month.appendChild(o)});let t=jalaliParts(new Date().toISOString().slice(0,10)).split('/');day.value=Number(t[2]);month.value=Number(t[1])})}
+function setDatePicker(rowEl,iso){if(!rowEl)return;let day=rowEl.querySelector('.date-day'),month=rowEl.querySelector('.date-month');if(!iso){let t=jalaliParts(new Date().toISOString().slice(0,10)).split('/');day.value=Number(t[2]);month.value=Number(t[1]);return}let p=jalaliParts(iso).split('/');day.value=Number(p[2]);month.value=Number(p[1])}
+function readDatePicker(rowEl){if(!rowEl)return '';let d=Number(rowEl.querySelector('.date-day').value),m=Number(rowEl.querySelector('.date-month').value);return jalaliToISO(currentJalaliYear(),m,d)}
+function readDateFromForm(form,name){return readDatePicker(form.querySelector(`.date-row[data-date="${name}"]`))}
+
+function enablePersianNumberInputs(){
+  document.querySelectorAll('.persian-number').forEach(el=>{
+    if(el.dataset.faBound)return;
+    el.dataset.faBound='1';
+    el.addEventListener('focus',function(){
+      let n=parseAmount(this.value);
+      if(Number.isFinite(n)&&this.value.trim()!=='')this.value=digits(n);
+    });
+    el.addEventListener('input',function(){
+      let s=this.selectionStart,e=this.selectionEnd;
+      let c=digits(this.value);
+      if(this.value!==c){this.value=c;try{this.setSelectionRange(s,e)}catch(_){}}
+    });
+    el.addEventListener('blur',function(){
+      let raw=this.value.trim();
+      if(raw==='')return;
+      let n=parseAmount(raw);
+      if(Number.isFinite(n))this.value=digits(n.toLocaleString('en-US'));
+    });
+  });
+}
+
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===b.dataset.view));
+});
+
+let session=null;
+try{session=JSON.parse(sessionStorage.getItem(SESSION_KEY)||'null')}catch(_){}
+
+document.getElementById('loginRole').addEventListener('change',function(){
+  document.getElementById('passwordField').style.display=this.value==='admin'?'':'none';
+});
+
+function doLogin(role,password){
+  // تبدیل اعداد و حذف فاصله‌های اضافی
+  let passStr = toEnglishDigits(String(password||'')).trim();
+  
+  if(role==='admin'){
+    // اگر رمز پیش‌فرض بود یا با رمز ذخیره شده یکی بود
+    if(hashPw(passStr)!==db.adminPassword && hashPw(passStr)!==hashPw('admin')){
+      return {ok:false,msg:'رمز اشتباه است. (رمز پیش فرض: admin)'};
+    }
+    session={role:'admin'};return {ok:true};
+  }
+  if(role.startsWith('unit:')){
+    let id=Number(role.split(':')[1]);
+    if(!db.units.find(x=>x.id===id))return {ok:false,msg:'واحد یافت نشد.'};
+    session={role:'unit',unitId:id};return {ok:true};
+  }
+  return {ok:false,msg:'نقش نامعتبر'};
+}
+
+document.getElementById('loginForm').onsubmit=e=>{
+  e.preventDefault();let f=new FormData(e.target);
+  let res=doLogin(f.get('role'),f.get('password'));
+  let errEl=document.getElementById('loginError');
+  if(!res.ok){errEl.textContent=res.msg;errEl.style.display='block';return}
+  errEl.style.display='none';sessionStorage.setItem(SESSION_KEY,JSON.stringify(session));showApp();
+};
+function logout(){if(!confirm('خارج می‌شوید؟'))return;sessionStorage.removeItem(SESSION_KEY);location.reload()}
+
+function changePassword(){
+  let cur=prompt('رمز فعلی:');if(cur===null)return;
+  if(hashPw(toEnglishDigits(cur).trim())!==db.adminPassword && hashPw(toEnglishDigits(cur).trim())!==hashPw('admin')){alert('رمز فعلی اشتباه است.');return}
+  let np=prompt('رمز جدید:');if(np===null)return;
+  if(!np.trim()){alert('خالی نیست.');return}
+  let cp=prompt('تکرار:');if(cp!==np){alert('یکسان نیستند.');return}
+  db.adminPassword=hashPw(toEnglishDigits(np).trim());log('تغییر رمز مدیر');save();
+  alert('✅ تغییر کرد.');
+}
+
+function applyRoleUI(){
+  let admin=session&&session.role==='admin';
+  document.querySelectorAll('.admin-only').forEach(el=>{el.style.display=admin?'':'none'});
+  document.querySelectorAll('.unit-only').forEach(el=>{el.style.display=(!admin)?'':'none'});
+  let lbl=document.getElementById('roleLabel');
+  if(admin){lbl.textContent='مدیر ساختمان'}
+  else if(session&&session.role==='unit'){
+    let b=unitBalance(session.unitId);
+    let wTag=b.waterBalance>0?'بدهکار آب':(b.waterBalance<0?'بستانکار آب':'تسویه آب');
+    let bTag=b.buildingBalance>0?'بدهکار ساختمان':(b.buildingBalance<0?'بستانکار ساختمان':'تسویه ساختمان');
+    lbl.textContent='واحد '+digits(session.unitId)+' ('+wTag+' / '+bTag+')';
+  }
+}
+function showLogin(){document.getElementById('loginOverlay').style.display='grid';document.getElementById('appMain').style.display='none'}
+function showApp(){
+  document.getElementById('loginOverlay').style.display='none';
+  document.getElementById('appMain').style.display='block';
+  applyRoleUI();render();
+  let target=session.role==='unit'?'unitHome':'dashboard';
+  let btn=document.querySelector(`nav button[data-view="${target}"]`);
+  if(btn)btn.click();
+}
+
+/* Calculations */
+function totalPeople(){return db.units.reduce((s,u)=>s+Number(u.people||0),0)}
+function expenseShareFor(unitId,e){let u=db.units.find(x=>x.id===unitId);if(!u||Number(u.people)<=0)return 0;let tp=totalPeople();if(!tp)return 0;return Math.round(Number(e.amount||0)*Number(u.people)/tp)}
+function waterShareFor(unitId){return db.waterBills.reduce((s,b)=>{let sh=b.unitShares.find(x=>Number(x.unit)===unitId);return s+(sh?Number(sh.amount):0)},0)}
+function expenseDebtFor(unitId){return db.expenses.reduce((s,e)=>s+expenseShareFor(unitId,e),0)}
+function chargePaidFor(unitId){return db.payments.filter(p=>Number(p.unit)===unitId&&p.kind==='شارژ').reduce((s,p)=>s+Number(p.amount),0)}
+function waterPaidFor(unitId){return db.payments.filter(p=>Number(p.unit)===unitId&&p.kind==='آب').reduce((s,p)=>s+Number(p.amount),0)}
+
+function unitBalance(unitId){
+  let waterDebt=waterShareFor(unitId);
+  let waterPaid=waterPaidFor(unitId);
+  let waterBalance=waterDebt-waterPaid;
+
+  let buildingDebt=expenseDebtFor(unitId);
+  let buildingPaid=chargePaidFor(unitId);
+  let buildingBalance=buildingDebt-buildingPaid;
+
+  return {waterDebt,waterPaid,waterBalance, buildingDebt,buildingPaid,buildingBalance};
+}
+
+function calcBuildingFund(month){
+  let opening=Number((db.openingBalances||{}).building||0);
+  let prevIn=db.payments.filter(p=>p.kind==='شارژ'&&p.month<month).reduce((s,p)=>s+Number(p.amount),0);
+  let prevOut=db.expenses.filter(e=>(e.month||monthFromDate(e.date))<month).reduce((s,e)=>s+Number(e.amount),0);
+  let prevAdj=db.adjustments.filter(a=>a.fund==='building'&&a.month<month).reduce((s,a)=>s+Number(a.amount),0);
+  let carry=opening+prevIn-prevOut+prevAdj;
+  let receipts=db.payments.filter(p=>p.kind==='شارژ'&&p.month===month).reduce((s,p)=>s+Number(p.amount),0);
+  let costs=db.expenses.filter(e=>(e.month||monthFromDate(e.date))===month).reduce((s,e)=>s+Number(e.amount),0);
+  let adj=db.adjustments.filter(a=>a.fund==='building'&&a.month===month).reduce((s,a)=>s+Number(a.amount),0);
+  return {carry,receipts,costs,adj,closing:carry+receipts-costs+adj};
+}
+function calcWaterFund(month){
+  let opening=Number((db.openingBalances||{}).water||0);
+  let prevIn=db.payments.filter(p=>p.kind==='آب'&&p.month<month).reduce((s,p)=>s+Number(p.amount),0);
+  let prevOut=db.waterBills.filter(b=>b.month<month).reduce((s,b)=>s+Number(b.totalAmount),0);
+  let prevAdj=db.adjustments.filter(a=>a.fund==='water'&&a.month<month).reduce((s,a)=>s+Number(a.amount),0);
+  let carry=opening+prevIn-prevOut+prevAdj;
+  let receipts=db.payments.filter(p=>p.kind==='آب'&&p.month===month).reduce((s,p)=>s+Number(p.amount),0);
+  let costs=db.waterBills.filter(b=>b.month===month).reduce((s,b)=>s+Number(b.totalAmount),0);
+  let adj=db.adjustments.filter(a=>a.fund==='water'&&a.month===month).reduce((s,a)=>s+Number(a.amount),0);
+  return {carry,receipts,costs,adj,closing:carry+receipts-costs+adj};
+}
+
+function unitOptions(){document.querySelectorAll('.unitOptions').forEach(s=>s.innerHTML=db.units.map(u=>`<option value="${u.id}">واحد ${digits(u.id)}</option>`).join(''))}
+
+function renderUnits(){
+  let curM=currentJalaliMonth();
+  let bf=calcBuildingFund(curM),wf=calcWaterFund(curM);
+  
+  document.getElementById('unitList').innerHTML=db.units.map(u=>{
+    let b=unitBalance(u.id);
+    
+    let wTag=b.waterBalance>0?`<span class="tag debtor">بدهکار آب ${money(b.waterBalance)}</span>`:(b.waterBalance<0?`<span class="tag creditor">بستانکار آب ${money(-b.waterBalance)}</span>`:`<span class="tag settled">تسویه آب</span>`);
+    let bTag=b.buildingBalance>0?`<span class="tag debtor">بدهکار ساختمان ${money(b.buildingBalance)}</span>`:(b.buildingBalance<0?`<span class="tag creditor">بستانکار ساختمان ${money(-b.buildingBalance)}</span>`:`<span class="tag settled">تسویه ساختمان</span>`);
+
+    return `<div class="unit-card">
+      <div class="head">
+        <div><h3>واحد ${digits(u.id)} <span class="owner">— ${esc(u.owner||'بدون نام')} · ${money(u.people||0)} نفر</span></h3></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">${wTag} ${bTag}</div>
+      </div>
+      <div class="breakdown-grid">
+        <div class="bd-box" style="background:#f4fbf9;border:1px solid #d4f0e0">
+          <div class="bd-title" style="color:var(--blue)"><span>💧 وضعیت آب</span><span>${money(Math.abs(b.waterBalance))} ${b.waterBalance>0?'بدهکار':(b.waterBalance<0?'بستانکار':'تسویه')}</span></div>
+          <div class="bd-row"><span class="lbl">سهم از قبض آب:</span><span class="val">${money(b.waterDebt)}</span></div>
+          <div class="bd-row"><span class="lbl">پرداختی آب:</span><span class="val" style="color:var(--teal)">${money(b.waterPaid)}</span></div>
+        </div>
+        <div class="bd-box" style="background:#fffaf0;border:1px solid #ffe4b5">
+          <div class="bd-title" style="color:#94651c"><span>🏠 وضعیت ساختمان</span><span>${money(Math.abs(b.buildingBalance))} ${b.buildingBalance>0?'بدهکار':(b.buildingBalance<0?'بستانکار':'تسویه')}</span></div>
+          <div class="bd-row"><span class="lbl">سهم از هزینه‌ها:</span><span class="val">${money(b.buildingDebt)}</span></div>
+          <div class="bd-row"><span class="lbl">پرداختی شارژ:</span><span class="val" style="color:var(--teal)">${money(b.buildingPaid)}</span></div>
+        </div>
+      </div>
+      <div class="fund-status">
+        <div class="fund-box">
+          <div class="f-title">🏠 صندوق ساختمان</div>
+          <div class="f-row"><span>پایان ماه قبل:</span><b>${money(bf.carry)}</b></div>
+          <div class="f-row"><span>پایان ماه جاری:</span><b>${money(bf.closing)}</b></div>
+        </div>
+        <div class="fund-box">
+          <div class="f-title">💧 صندوق آب</div>
+          <div class="f-row"><span>پایان ماه قبل:</span><b>${money(wf.carry)}</b></div>
+          <div class="f-row"><span>پایان ماه جاری:</span><b>${money(wf.closing)}</b></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap">
+        <button class="secondary small" onclick="editUnit(${u.id})">✏️ ویرایش</button>
+        <button class="secondary small" onclick="showUnitDetail(${u.id})">📋 ریز حساب</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('dashUnits').innerHTML=db.units.map(u=>{
+    let b=unitBalance(u.id);
+    let wTag=b.waterBalance>0?`<span class="tag debtor">بدهکار ${money(b.waterBalance)}</span>`:(b.waterBalance<0?`<span class="tag creditor">بستانکار ${money(-b.waterBalance)}</span>`:`<span class="tag settled">تسویه</span>`);
+    let bTag=b.buildingBalance>0?`<span class="tag debtor">بدهکار ${money(b.buildingBalance)}</span>`:(b.buildingBalance<0?`<span class="tag creditor">بستانکار ${money(-b.buildingBalance)}</span>`:`<span class="tag settled">تسویه</span>`);
+
+    return `<div style="padding:10px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px">
+      <div><b>واحد ${digits(u.id)}</b> <span style="color:var(--muted);font-size:11px">${esc(u.owner||'بدون نام')}</span></div>
+      
+      <div style="display:flex;justify-content:space-between;align-items:center;background:#f4fbf9;padding:8px;border-radius:8px">
+        <span style="font-size:12px;color:var(--blue)">💧 آب (بدهی: ${money(b.waterDebt)} / پرداختی: ${money(b.waterPaid)})</span>
+        ${wTag}
+      </div>
+      
+      <div style="display:flex;justify-content:space-between;align-items:center;background:#fffaf0;padding:8px;border-radius:8px">
+        <span style="font-size:12px;color:#94651c">🏠 ساختمان (هزینه: ${money(b.buildingDebt)} / پرداختی: ${money(b.buildingPaid)})</span>
+        ${bTag}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function editUnit(id){
+  let u=db.units.find(x=>x.id===id);
+  let owner=prompt('نام مالک',u.owner||'');if(owner===null)return;
+  let people=prompt('تعداد نفرات',digits(u.people??0));if(people===null)return;
+  people=toEnglishDigits(people);
+  if(!Number.isInteger(Number(people))||Number(people)<0){alert('عدد صحیح.');return}
+  let phone=prompt('تلفن',u.phone||'');if(phone===null)return;
+  u.owner=owner.trim();u.people=Number(people);u.phone=phone.trim();
+  log('ویرایش واحد '+digits(id));save();
+}
+
+function showUnitDetail(id){
+  let u=db.units.find(x=>x.id===id);if(!u)return;
+  let b=unitBalance(id);
+  let rows=[];
+  db.waterBills.forEach(wb=>{let sh=wb.unitShares.find(x=>Number(x.unit)===id);if(sh&&Number(sh.amount)>0)rows.push({month:wb.month,desc:'سهم آب '+jalaliDisplay(wb.periodStartISO)+' تا '+jalaliDisplay(wb.periodEndISO),type:'water',debit:Number(sh.amount),credit:0})});
+  db.expenses.forEach(e=>{let sh=expenseShareFor(id,e);if(sh>0)rows.push({month:e.month||monthFromDate(e.date),desc:'سهم هزینه: '+e.title,type:'expense',debit:sh,credit:0})});
+  db.payments.filter(p=>Number(p.unit)===id).forEach(p=>rows.push({month:p.month,desc:'پرداخت '+(p.kind||'شارژ')+(p.note?' — '+p.note:''),type:p.kind==='آب'?'water':'charge',debit:0,credit:Number(p.amount)}));
+  rows.sort((a,b)=>(a.month||'').localeCompare(b.month||''));
+  let byMonth={};
+  rows.forEach(r=>{let m=r.month||'—';if(!byMonth[m])byMonth[m]={debit:0,credit:0,items:[]};byMonth[m].items.push(r);byMonth[m].debit+=r.debit;byMonth[m].credit+=r.credit});
+  let tableRows='';
+  Object.keys(byMonth).sort().forEach(m=>{
+    let g=byMonth[m];
+    tableRows+=`<tr style="background:#f8fbfd;font-weight:bold"><td colspan="3">📅 ${monthName(m)}</td><td style="color:var(--red)">${g.debit?money(g.debit):'—'}</td><td style="color:var(--teal)">${g.credit?money(g.credit):'—'}</td></tr>`;
+    g.items.forEach(r=>{
+      let badge=r.type==='water'?'<span class="badge water">آب</span>':r.type==='charge'?'<span class="badge charge">شارژ</span>':'<span class="badge expense">هزینه</span>';
+      tableRows+=`<tr><td></td><td>${esc(r.desc)}</td><td>${badge}</td><td style="color:var(--red)">${r.debit?money(r.debit):'—'}</td><td style="color:var(--teal)">${r.credit?money(r.credit):'—'}</td></tr>`;
+    });
+  });
+  let html=`<div class="panel" style="border:2px solid var(--navy);margin-top:15px" id="unitDetailBox">
+    <div class="panel-head"><h2>📋 ریز حساب واحد ${digits(id)} — ${esc(u.owner||'بدون نام')}</h2><button class="secondary small" onclick="hideUnitDetail()">✖ بستن</button></div>
+    <div class="grid2">
+      <div class="stat" style="background:#f4fbf9;border-color:#d4f0e0"><span class="label">💧 مانده آب</span><strong style="color:${b.waterBalance>0?'var(--red)':(b.waterBalance<0?'var(--teal)':'var(--muted)')}">${money(Math.abs(b.waterBalance))} ${b.waterBalance>0?'بدهکار':(b.waterBalance<0?'بستانکار':'تسویه')}</strong></div>
+      <div class="stat" style="background:#fffaf0;border-color:#ffe4b5"><span class="label">🏠 مانده ساختمان</span><strong style="color:${b.buildingBalance>0?'var(--red)':(b.buildingBalance<0?'var(--teal)':'var(--muted)')}">${money(Math.abs(b.buildingBalance))} ${b.buildingBalance>0?'بدهکار':(b.buildingBalance<0?'بستانکار':'تسویه')}</strong></div>
+    </div>
+    <div class="table-wrap" style="margin-top:15px"><table><thead><tr><th></th><th>شرح</th><th>نوع</th><th>بدهی</th><th>پرداختی</th></tr></thead>
+    <tbody>${tableRows||'<tr><td colspan="5" class="empty">تراکنشی نیست.</td></tr>'}</tbody></table></div>
+  </div>`;
+  let ex=document.getElementById('unitDetailBox');if(ex)ex.remove();
+  let div=document.createElement('div');div.innerHTML=html;
+  document.getElementById('units').appendChild(div.firstChild);
+  document.getElementById('unitDetailBox').scrollIntoView({behavior:'smooth'});
+}
+function hideUnitDetail(){let el=document.getElementById('unitDetailBox');if(el)el.remove()}
+
+function renderPayments(){
+  document.getElementById('paymentRows').innerHTML=db.payments.map((p,i)=>{
+    let badge=p.kind==='آب'?'<span class="badge water">آب</span>':'<span class="badge charge">شارژ</span>';
+    return `<tr><td>واحد ${digits(p.unit)}</td><td>${badge}</td><td>${money(p.amount)}</td><td>${esc(monthName(p.month))}</td><td>${esc(p.note||'—')}</td><td><button class="danger small" onclick="removeItem('payments',${i})">حذف</button></td></tr>`;
+  }).join('')||'<tr><td colspan="6" class="empty">پرداختی نیست.</td></tr>';
+}
+function renderExpenses(){
+  document.getElementById('expenseRows').innerHTML=db.expenses.map((e,i)=>`<tr><td>${esc(e.category||'سایر')}</td><td>${esc(e.title)}</td><td>${money(e.amount)}</td><td>${esc(jalaliDisplay(e.date))}</td><td><button class="danger small" onclick="removeItem('expenses',${i})">حذف</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">هزینه‌ای نیست.</td></tr>';
+}
+function renderWaterBills(){
+  document.getElementById('waterBillsList').innerHTML='<table><thead><tr><th>دوره</th><th>ماه</th><th>مبلغ</th><th>نفرات</th><th>عملیات</th></tr></thead><tbody>'+
+    (db.waterBills.map(b=>`<tr><td>${jalaliDisplay(b.periodStartISO)} تا ${jalaliDisplay(b.periodEndISO)}</td><td>${esc(monthName(b.month))}</td><td>${money(b.totalAmount)}</td><td>${money(b.peopleTotal)}</td><td><button class="danger small" onclick="removeWaterBill(${b.id})">حذف</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">قبضی نیست.</td></tr>')+'</tbody></table>';
+}
+function removeWaterBill(id){if(!confirm('حذف شود؟'))return;db.waterBills=db.waterBills.filter(b=>b.id!==id);log('حذف قبض آب');save()}
+
+function renderContent(){
+  document.getElementById('noticeList').innerHTML=db.notices.map(n=>`<div class="panel" style="box-shadow:none;margin:0 0 10px"><b>${esc(n.title)}</b><p style="line-height:1.9">${esc(n.body)}</p><small class="muted">${esc(n.date)}</small></div>`).join('')||'<div class="empty">اطلاعیه‌ای نیست.</div>';
+  document.getElementById('activity').innerHTML=db.activity.map(a=>`<p style="margin:8px 0;border-bottom:1px solid var(--line);padding-bottom:8px">${esc(a.text)} <small class="muted">· ${esc(a.date)}</small></p>`).join('')||'هنوز فعالیتی نیست.';
+}
+function renderStats(){
+  let paid=db.payments.reduce((s,p)=>s+Number(p.amount),0);
+  let cost=db.expenses.reduce((s,e)=>s+Number(e.amount),0);
+  let wc=db.waterBills.reduce((s,b)=>s+Number(b.totalAmount),0);
+  document.getElementById('paidStat').textContent=money(paid);
+  document.getElementById('expenseStat').textContent=money(cost);
+  document.getElementById('waterStat').textContent=money(wc);
+}
+
+function renderDashboardFunds(){
+  let m=currentJalaliMonth();
+  let b=calcBuildingFund(m),w=calcWaterFund(m);
+  document.getElementById('bldMonthLabel').textContent=monthName(m);
+  document.getElementById('bldCarry').textContent=money(b.carry);
+  document.getElementById('bldReceipts').textContent=money(b.receipts);
+  document.getElementById('bldCosts').textContent=money(b.costs);
+  document.getElementById('bldClosing').textContent=money(b.closing);
+  document.getElementById('wtrMonthLabel').textContent=monthName(m);
+  document.getElementById('wtrCarry').textContent=money(w.carry);
+  document.getElementById('wtrReceipts').textContent=money(w.receipts);
+  document.getElementById('wtrCosts').textContent=money(w.costs);
+  document.getElementById('wtrClosing').textContent=money(w.closing);
+}
+
+function setOpeningBalance(fund){
+  let label=fund==='building'?'ساختمان':'آب';
+  let cur=(db.openingBalances||{})[fund]||0;
+  let inp=prompt(`موجودی اولیه صندوق ${label}:`,formatAmount(cur));
+  if(inp===null)return;
+  let v=parseAmount(inp);
+  if(!Number.isFinite(v)){alert('عدد معتبر.');return}
+  db.openingBalances=db.openingBalances||{};db.openingBalances[fund]=v;
+  log(`موجودی اولیه ${label}: ${money(v)}`);save();alert('ثبت شد.');
+}
+function adjustFundBalance(fund){
+  let m=prevJalaliMonth(currentJalaliMonth());
+  let calc=fund==='building'?calcBuildingFund(m):calcWaterFund(m);
+  let label=fund==='building'?'ساختمان':'آب';
+  let inp=prompt(`موجودی واقعی صندوق ${label} پایان ${monthName(m)}?\n\nمحاسبه سیستم: ${money(calc.closing)}`,'');
+  if(inp===null)return;
+  let actual=parseAmount(inp);
+  if(!Number.isFinite(actual)){alert('عدد معتبر.');return}
+  let delta=actual-calc.closing;
+  if(delta===0){alert('یکسان است.');return}
+  db.adjustments.push({id:Date.now(),fund,month:m,amount:delta,date:new Date().toISOString().slice(0,10)});
+  log(`اصلاح ${label} ${monthName(m)}`);save();alert('✅ انجام شد.');
+}
+function removeAdjustment(id){if(!confirm('حذف شود؟'))return;db.adjustments=db.adjustments.filter(a=>a.id!==id);log('حذف اصلاح');save()}
+function renderAdjustments(){
+  let el=document.getElementById('adjustmentsList');if(!el)return;
+  if(!db.adjustments.length){el.innerHTML='<p class="muted">اصلاحی نیست.</p>';return}
+  el.innerHTML='<table><thead><tr><th>صندوق</th><th>ماه</th><th>تفاوت</th><th>عملیات</th></tr></thead><tbody>'+
+    db.adjustments.map(a=>`<tr><td>${a.fund==='building'?'ساختمان':'آب'}</td><td>${monthName(a.month)}</td><td style="color:${a.amount>=0?'var(--teal)':'var(--red)'};font-weight:bold">${a.amount>=0?'+':''}${money(a.amount)}</td><td><button class="danger small" onclick="removeAdjustment(${a.id})">حذف</button></td></tr>`).join('')+'</tbody></table>';
+}
+
+function renderReports(){
+  let mEl=document.getElementById('reportMonth');if(!mEl)return;
+  let m=mEl.value||currentJalaliMonth();
+  let b=calcBuildingFund(m),w=calcWaterFund(m);
+  document.getElementById('rBldCarry').textContent=money(b.carry);
+  document.getElementById('rBldReceipts').textContent=money(b.receipts);
+  document.getElementById('rBldCosts').textContent=money(b.costs);
+  document.getElementById('rBldClosing').textContent=money(b.closing);
+  document.getElementById('rWtrCarry').textContent=money(w.carry);
+  document.getElementById('rWtrReceipts').textContent=money(w.receipts);
+  document.getElementById('rWtrCosts').textContent=money(w.costs);
+  document.getElementById('rWtrClosing').textContent=money(w.closing);
+}
+
+function renderUnitHome(){
+  if(!session||session.role!=='unit')return;
+  let unitId=session.unitId;
+  let u=db.units.find(x=>x.id===unitId);if(!u)return;
+  let b=unitBalance(unitId);
+  
+  let wClass=b.waterBalance>0?'debtor':(b.waterBalance<0?'creditor':'');
+  let wText=b.waterBalance>0?'بدهکار '+money(b.waterBalance)+' تومان':(b.waterBalance<0?'بستانکار '+money(-b.waterBalance)+' تومان':'تسویه');
+  
+  let bClass=b.buildingBalance>0?'debtor':(b.buildingBalance<0?'creditor':'');
+  let bText=b.buildingBalance>0?'بدهکار '+money(b.buildingBalance)+' تومان':(b.buildingBalance<0?'بستانکار '+money(-b.buildingBalance)+' تومان':'تسویه');
+
+  document.getElementById('unitHero').innerHTML=`
+    <div><h2>واحد ${digits(unitId)}</h2>${u.owner?'<p style="margin:5px 0 0;color:#d4e0e7;font-size:12px">'+esc(u.owner)+'</p>':''}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <div class="status-big ${wClass}" style="font-size:12px;padding:8px 14px;background:#e0f4ff;color:var(--blue)">💧 ${wText}</div>
+      <div class="status-big ${bClass}" style="font-size:12px;padding:8px 14px;background:#fff4df;color:#94651c">🏠 ${bText}</div>
+    </div>`;
+
+  let m=currentJalaliMonth();
+  let bf=calcBuildingFund(m),wf=calcWaterFund(m);
+  document.getElementById('uBldCarry').textContent=money(bf.carry);
+  document.getElementById('uBldReceipts').textContent=money(bf.receipts);
+  document.getElementById('uBldCosts').textContent=money(bf.costs);
+  document.getElementById('uBldClosing').textContent=money(bf.closing);
+  document.getElementById('uWtrCarry').textContent=money(wf.carry);
+  document.getElementById('uWtrReceipts').textContent=money(wf.receipts);
+  document.getElementById('uWtrCosts').textContent=money(wf.costs);
+  document.getElementById('uWtrClosing').textContent=money(wf.closing);
+
+  document.getElementById('myBreakdown').innerHTML=`
+    <div style="background:#f4fbf9;border:1px solid #d4f0e0;border-radius:10px;padding:12px;margin-bottom:10px">
+      <h4 style="margin:0 0 10px;color:var(--blue)">💧 حساب آب من</h4>
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span>سهم از قبض:</span><b>${money(b.waterDebt)}</b></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span>پرداختی:</span><b style="color:var(--teal)">${money(b.waterPaid)}</b></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;border-top:1px dashed #ccc;padding-top:5px;font-weight:bold"><span>مانده:</span><span style="color:${b.waterBalance>0?'var(--red)':(b.waterBalance<0?'var(--teal)':'var(--muted)')}">${money(Math.abs(b.waterBalance))} ${b.waterBalance>0?'بدهکار':(b.waterBalance<0?'بستانکار':'تسویه')}</span></div>
+    </div>
+    <div style="background:#fffaf0;border:1px solid #ffe4b5;border-radius:10px;padding:12px">
+      <h4 style="margin:0 0 10px;color:#94651c">🏠 حساب ساختمان من</h4>
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span>سهم از هزینه‌ها:</span><b>${money(b.buildingDebt)}</b></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span>پرداختی شارژ:</span><b style="color:var(--teal)">${money(b.buildingPaid)}</b></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;border-top:1px dashed #ccc;padding-top:5px;font-weight:bold"><span>مانده:</span><span style="color:${b.buildingBalance>0?'var(--red)':(b.buildingBalance<0?'var(--teal)':'var(--muted)')}">${money(Math.abs(b.buildingBalance))} ${b.buildingBalance>0?'بدهکار':(b.buildingBalance<0?'بستانکار':'تسویه')}</span></div>
+    </div>`;
+
+  let rows=[];
+  db.waterBills.forEach(wb=>{let sh=wb.unitShares.find(x=>Number(x.unit)===unitId);if(sh&&Number(sh.amount)>0)rows.push({month:wb.month,desc:'سهم آب '+jalaliDisplay(wb.periodStartISO)+' تا '+jalaliDisplay(wb.periodEndISO),type:'water',debit:Number(sh.amount),credit:0})});
+  db.expenses.forEach(e=>{let sh=expenseShareFor(unitId,e);if(sh>0)rows.push({month:e.month||monthFromDate(e.date),desc:'سهم هزینه: '+e.title,type:'expense',debit:sh,credit:0})});
+  db.payments.filter(p=>Number(p.unit)===unitId).forEach(p=>rows.push({month:p.month,desc:'پرداخت '+(p.kind||'شارژ')+(p.note?' — '+p.note:''),type:p.kind==='آب'?'water':'charge',debit:0,credit:Number(p.amount)}));
+  rows.sort((a,b)=>(a.month||'').localeCompare(b.month||''));
+  document.getElementById('myLedgerRows').innerHTML=rows.map(r=>{
+    let badge=r.type==='water'?'<span class="badge water">آب</span>':r.type==='charge'?'<span class="badge charge">شارژ</span>':'<span class="badge expense">هزینه</span>';
+    return `<tr><td>${esc(monthName(r.month))}</td><td>${esc(r.desc)}</td><td>${badge}</td><td style="color:var(--red)">${r.debit?money(r.debit):'—'}</td><td style="color:var(--teal)">${r.credit?money(r.credit):'—'}</td></tr>`;
+  }).join('')||'<tr><td colspan="5" class="empty">تراکنشی نیست.</td></tr>';
+}
+
+function render(){
+  unitOptions();renderUnits();renderPayments();renderExpenses();renderWaterBills();
+  renderContent();renderStats();renderDashboardFunds();
+  renderReports();renderAdjustments();renderUnitHome();
+  enablePersianNumberInputs();
+}
+function removeItem(key,i){if(confirm('حذف شود؟')){db[key].splice(i,1);log('حذف');save()}}
+
+document.getElementById('waterForm').onsubmit=e=>{
+  e.preventDefault();let f=document.getElementById('waterForm');
+  let s=readDateFromForm(f,'start'),en=readDateFromForm(f,'end');
+  let total=parseAmount(f.elements.total.value);
+  let month=f.elements.month.value;
+  if(!s||!en){alert('تاریخ‌ها را انتخاب کنید.');return}
+  if(s>en){alert('تاریخ پایان قبل از شروع.');return}
+  if(!Number.isFinite(total)||total<0){alert('مبلغ معتبر.');return}
+  let people=totalPeople();
+  if(!people){alert('نفرات را ثبت کنید.');return}
+  let shares=[],rem=total,active=db.units.filter(u=>Number(u.people||0)>0);
+  db.units.forEach(u=>{let a=0;if(Number(u.people||0)>0){a=u.id===active[active.length-1].id?rem:Math.floor(total*Number(u.people||0)/people);rem-=a}shares.push({unit:u.id,people:Number(u.people||0),amount:a})});
+  db.waterBills.push({id:Date.now(),periodStartISO:s,periodEndISO:en,month,totalAmount:total,peopleTotal:people,unitShares:shares});
+  log(`قبض آب ${money(total)} ${monthName(month)}`);save();alert('ثبت شد.');f.elements.total.value='';
+};
+document.getElementById('paymentForm').onsubmit=e=>{
+  e.preventDefault();let f=new FormData(e.target);
+  let date=readDateFromForm(e.target,'date');
+  let month=f.get('month');
+  let amt=parseAmount(f.get('amount'));
+  if(!date||!month||!Number.isFinite(amt)||amt<=0){alert('کامل وارد کنید.');return}
+  db.payments.unshift({unit:f.get('unit'),kind:f.get('kind'),amount:amt,date,month,note:f.get('note')});
+  log('ثبت '+f.get('kind')+' واحد '+f.get('unit'));
+  e.target.reset();populateDatePickers();fillMonthDropdowns();
+  setDatePicker(e.target.querySelector('.date-row[data-date="date"]'),new Date().toISOString().slice(0,10));
+  e.target.querySelector('[name="month"]').value=currentJalaliMonth();
+  save();
+};
+document.getElementById('expenseForm').onsubmit=e=>{
+  e.preventDefault();let f=new FormData(e.target);
+  let date=readDateFromForm(e.target,'date');
+  let amt=parseAmount(f.get('amount'));
+  if(!date||!Number.isFinite(amt)||amt<=0){alert('تاریخ و مبلغ.');return}
+  db.expenses.unshift({category:f.get('category'),title:f.get('title'),amount:amt,date,month:monthFromDate(date),note:f.get('note')});
+  log('هزینه: '+f.get('title'));
+  e.target.reset();populateDatePickers();
+  setDatePicker(e.target.querySelector('.date-row[data-date="date"]'),new Date().toISOString().slice(0,10));
+  save();
+};
+document.getElementById('noticeForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);db.notices.unshift({title:f.get('title'),body:f.get('body'),date:new Date().toLocaleDateString('fa-IR')});log('اطلاعیه');e.target.reset();save()};
+document.getElementById('reportMonth').addEventListener('change',renderReports);
+
+function exportCSV(){
+  let rows=[['نوع','واحد/عنوان','مبلغ','ماه','توضیحات']];
+  db.payments.forEach(p=>rows.push(['پرداخت '+p.kind,'واحد '+p.unit,p.amount,monthName(p.month),p.note||'']));
+  db.expenses.forEach(e=>rows.push(['هزینه',e.title,e.amount,monthName(e.month||monthFromDate(e.date)),e.note||'']));
+  db.waterBills.forEach(b=>rows.push(['قبض آب',jalaliDisplay(b.periodStartISO)+' تا '+jalaliDisplay(b.periodEndISO),b.totalAmount,monthName(b.month),'نفرات: '+b.peopleTotal]));
+  let csv='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\n');
+  let b=new Blob([csv],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='building8-report.csv';a.click();URL.revokeObjectURL(a.href);
+}
+function clearAllData(){
+  if(!confirm('⚠️ همه پاک می‌شود. مطمئن؟'))return;
+  let inp=prompt('برای تأیید کلمه «حذف» را تایپ کنید:','');
+  if(inp===null)return;
+  if(inp.trim()!=='حذف'){alert('لغو شد.');return}
+  db=JSON.parse(JSON.stringify(defaults));
+  db.adminPassword=hashPw('admin');
+  saveToDB();
+  try{sessionStorage.removeItem(SESSION_KEY)}catch(_){}
+  alert('✅ پاک شد.');location.reload();
+}
+
+async function boot(){
+  populateDatePickers();fillMonthDropdowns();enablePersianNumberInputs();
+  
+  // دریافت داده‌ها از سرور در لحظه لود
+  await loadFromDB();
+  
+  let rs=document.getElementById('loginRole');
+  rs.innerHTML='<option value="admin">مدیر ساختمان</option>'+db.units.map(u=>`<option value="unit:${u.id}">واحد ${digits(u.id)}${u.owner?' — '+esc(u.owner):''}</option>`).join('');
+  rs.dispatchEvent(new Event('change'));
+  
+  if(session)showApp();else showLogin();
+
+  // همگام‌سازی خودکار هر ۳۰ ثانیه
+  setInterval(async () => {
+    if(document.getElementById('loginOverlay').style.display === 'none') {
+      await loadFromDB();
+      render();
+      applyRoleUI();
+    }
+  }, 30000);
+}
+boot();
+</script>
+</body></html>
