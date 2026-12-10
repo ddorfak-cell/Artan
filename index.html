@@ -59,7 +59,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:24px}
 @media(max-width:480px){header{padding:17px}.wrap{margin:14px auto}.grid{gap:9px}.grid3{grid-template-columns:1fr}.stat{padding:12px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.head-actions{width:100%}.head-actions button{flex:1;font-size:11px;padding:6px 8px}}
 </style>
 </head>
-<body>
+<body dir="rtl" lang="fa">
 
 <div id="loginOverlay" class="login-overlay">
   <div class="login-box">
@@ -281,16 +281,10 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:24px}
   </div>
  </section>
 </main>
-<footer>سامانه مدیریت ساختمان · متصل به دیتابیس ابری گوگل</footer>
+<footer>سامانه مدیریت ساختمان · ذخیره‌شده در فضای ابری Google</footer>
 </div>
 
 <script>
-/* ========================================================
-   تنظیمات اتصال به دیتابیس گوگل (Apps Script)
-   ======================================================== */
-// 🔴 لینک Web app URL که از گوگل گرفتی را اینجا بین دو کوتیشن بگذار:
-const SCRIPT_URL = 'اینجا_لینک_گوگل_را_بگذار'; 
-/* ======================================================== */
 
 const SESSION_KEY='b8_session_v3';
 const MONTH_NAMES=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
@@ -300,56 +294,81 @@ const defaults={
   activity:[], openingBalances:{building:0,water:0}, adjustments:[], adminPassword:''
 };
 
-function hashPw(pw){let h=5381;for(let i=0;i<pw.length;i++)h=(((h<<5)+h)+pw.charCodeAt(i))|0;return 'h'+(h>>>0).toString(16)}
-
 let db = JSON.parse(JSON.stringify(defaults));
-db.adminPassword = hashPw('admin');
+
+/* ---- Google Apps Script bridge ---- */
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzRIvNAasXOzC8OCb3EfVhw08EY9xZsQqtcBFRpde3bSmcrZPDgzUrUMxKyIV007xD8yw/exec';
+/* ==============================
+   Put your Apps Script Web App URL above
+   (Deploy > Manage deployments > Web app URL, ends with /exec)
+   ============================== */
+async function gs(fn,...args){
+  if(!/^https:\/\/script\.google\.com\//.test(SCRIPT_URL))
+    throw new Error('آدرس SCRIPT_URL در ابتدای اسکریپت تنظیم نشده است.');
+  const res=await fetch(SCRIPT_URL,{
+    method:'POST',
+    headers:{'Content-Type':'text/plain;charset=utf-8'}, // بدون preflight
+    body:JSON.stringify({action:fn,args})
+  });
+  if(!res.ok)throw new Error('HTTP '+res.status);
+  const j=await res.json();
+  if(!j.ok)throw new Error(j.error||'Server error');
+  return j.data;
+}
+function todayISO(){let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function normalizeDB(x){
+  x.units=(x.units||defaults.units).map((u,i)=>({...defaults.units[i],...u,people:Number(u.people||0)}));
+  ['payments','expenses','waterBills','notices','activity','adjustments'].forEach(k=>{x[k]=x[k]||[]});
+  x.openingBalances=x.openingBalances||{building:0,water:0};
+  delete x.adminPassword; // رمز هرگز در مرورگر نگه داشته نمی‌شود
+  return x;
+}
+db=normalizeDB(db);
+
+let lastRaw='',saveChain=Promise.resolve(),pendingSaves=0;
+
+function handleServerError(e){
+  let msg=(e&&e.message)?e.message:String(e);
+  if(msg.indexOf('SESSION_EXPIRED')>=0){
+    alert('نشست شما منقضی شده است. دوباره وارد شوید.');
+    clearSession();showLogin();return;
+  }
+  console.error(e);
+  alert('خطا در ارتباط با سرور: '+msg);
+}
 
 async function loadFromDB(manual=false){
-  let btn = document.querySelector('button[onclick="loadFromDB(true)"]');
-  if(manual && btn) btn.innerText = 'در حال دریافت...';
-  
-  try {
-    let res = await fetch(SCRIPT_URL + '?t=' + Date.now()); 
-    let data = await res.json();
-    
-    if (data && data.units) {
-      let x = data;
-      x.units = (x.units||defaults.units).map((u,i)=>({...defaults.units[i],...u,people:Number(u.people||0)}));
-      ['payments','expenses','waterBills','notices','activity','adjustments'].forEach(k=>{x[k]=x[k]||[]});
-      x.openingBalances = x.openingBalances || {building:0,water:0};
-      if (!x.adminPassword) x.adminPassword = hashPw('admin');
-      db = x;
-    } else {
-      db = JSON.parse(JSON.stringify(defaults));
-      db.adminPassword = hashPw('admin');
-      await saveToDB(); 
+  let btn=document.querySelector('button[onclick="loadFromDB(true)"]');
+  if(manual&&btn)btn.innerText='در حال دریافت...';
+  try{
+    let raw=await gs('getState');
+    if(raw){
+      if(raw===lastRaw&&!manual)return false;
+      db=normalizeDB(JSON.parse(raw));lastRaw=raw;
+    }else{
+      db=normalizeDB(JSON.parse(JSON.stringify(defaults)));lastRaw='';
     }
-    
-    if(manual) {
-      render();
-      alert('اطلاعات با موفقیت دریافت شد.');
-    }
-  } catch(e) {
-    console.error('Load error:', e);
-    if(manual) alert('خطای دریافت اطلاعات از سرور گوگل:\n' + e.message);
-  } finally {
-    if(manual && btn) btn.innerText = '🔄 به‌روزرسانی';
+    if(manual){render();applyRoleUI();alert('اطلاعات با موفقیت از سرور دریافت شد.')}
+    return true;
+  }catch(e){
+    console.error('Load error:',e);
+    if(manual)alert('خطا در اتصال! بررسی کنید که اینترنت وصل است.');
+    return false;
+  }finally{
+    if(btn)btn.innerText='🔄 به‌روزرسانی';
   }
 }
 
-async function saveToDB(){
-  try {
-    let res = await fetch(SCRIPT_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain' }, 
-      body: JSON.stringify(db)
-    });
-    if(!res.ok) throw new Error('Network response was not ok');
-  } catch(e) {
-    console.error('Save error:', e);
-    alert('خطا در ذخیره‌سازی!\n' + e.message);
-  }
+function saveToDB(){
+  if(!session||session.role!=='admin'||!session.token)return Promise.resolve();
+  let token=session.token,payload=JSON.stringify(db);
+  pendingSaves++;
+  saveChain=saveChain
+    .then(()=>gs('saveState',payload,token))
+    .then(()=>{lastRaw=payload})
+    .catch(handleServerError)
+    .finally(()=>{pendingSaves--});
+  return saveChain;
 }
 
 function save(){ saveToDB(); render(); }
@@ -363,8 +382,8 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function log(s){db.activity.unshift({text:s,date:new Date().toLocaleString('fa-IR')});db.activity=db.activity.slice(0,12)}
 
 function jalaliParts(iso){if(!iso)return '';let [y,m,d]=iso.slice(0,10).split('-').map(Number);if(!y||!m||!d)return iso;let f=new Intl.DateTimeFormat('en-u-ca-persian-nu-latn',{year:'numeric',month:'2-digit',day:'2-digit'});let a={};f.formatToParts(new Date(Date.UTC(y,m-1,d,12))).forEach(p=>{if(p.type!=='literal')a[p.type]=p.value});return `${a.year}/${a.month}/${a.day}`}
-function currentJalaliYear(){return Number(jalaliParts(new Date().toISOString().slice(0,10)).slice(0,4))}
-function currentJalaliMonth(){return jalaliParts(new Date().toISOString().slice(0,10)).slice(0,7)}
+function currentJalaliYear(){return Number(jalaliParts(todayISO()).slice(0,4))}
+function currentJalaliMonth(){return jalaliParts(todayISO()).slice(0,7)}
 function jalaliToISO(jy,jm,jd){
   if(jm===undefined){let s=toEnglishDigits(jy).trim().replace(/[-.]/g,'/');let m=s.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/);if(!m)return '';jy=+m[1];jm=+m[2];jd=+m[3]}
   if(jm<1||jm>12||jd<1||jd>31)return '';
@@ -396,8 +415,8 @@ function fillMonthDropdowns(){
   });
 }
 
-function populateDatePickers(){document.querySelectorAll('.date-row').forEach(row=>{if(row.dataset.ready)return;row.dataset.ready='1';let day=row.querySelector('.date-day'),month=row.querySelector('.date-month');for(let d=1;d<=31;d++){let o=document.createElement('option');o.value=d;o.textContent=digits(d);day.appendChild(o)}MONTH_NAMES.forEach((n,i)=>{let o=document.createElement('option');o.value=i+1;o.textContent=n;month.appendChild(o)});let t=jalaliParts(new Date().toISOString().slice(0,10)).split('/');day.value=Number(t[2]);month.value=Number(t[1])})}
-function setDatePicker(rowEl,iso){if(!rowEl)return;let day=rowEl.querySelector('.date-day'),month=rowEl.querySelector('.date-month');if(!iso){let t=jalaliParts(new Date().toISOString().slice(0,10)).split('/');day.value=Number(t[2]);month.value=Number(t[1]);return}let p=jalaliParts(iso).split('/');day.value=Number(p[2]);month.value=Number(p[1])}
+function populateDatePickers(){document.querySelectorAll('.date-row').forEach(row=>{if(row.dataset.ready)return;row.dataset.ready='1';let day=row.querySelector('.date-day'),month=row.querySelector('.date-month');for(let d=1;d<=31;d++){let o=document.createElement('option');o.value=d;o.textContent=digits(d);day.appendChild(o)}MONTH_NAMES.forEach((n,i)=>{let o=document.createElement('option');o.value=i+1;o.textContent=n;month.appendChild(o)});let t=jalaliParts(todayISO()).split('/');day.value=Number(t[2]);month.value=Number(t[1])})}
+function setDatePicker(rowEl,iso){if(!rowEl)return;let day=rowEl.querySelector('.date-day'),month=rowEl.querySelector('.date-month');if(!iso){let t=jalaliParts(todayISO()).split('/');day.value=Number(t[2]);month.value=Number(t[1]);return}let p=jalaliParts(iso).split('/');day.value=Number(p[2]);month.value=Number(p[1])}
 function readDatePicker(rowEl){if(!rowEl)return '';let d=Number(rowEl.querySelector('.date-day').value),m=Number(rowEl.querySelector('.date-month').value);return jalaliToISO(currentJalaliYear(),m,d)}
 function readDateFromForm(form,name){return readDatePicker(form.querySelector(`.date-row[data-date="${name}"]`))}
 
@@ -429,19 +448,23 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
 });
 
 let session=null;
-try{session=JSON.parse(sessionStorage.getItem(SESSION_KEY)||'null')}catch(_){}
+function readSession(){try{return JSON.parse(sessionStorage.getItem(SESSION_KEY)||'null')}catch(_){return null}}
+function writeSession(){try{sessionStorage.setItem(SESSION_KEY,JSON.stringify(session))}catch(_){}}
+function clearSession(){try{sessionStorage.removeItem(SESSION_KEY)}catch(_){}session=null}
+session=readSession();
 
 document.getElementById('loginRole').addEventListener('change',function(){
   document.getElementById('passwordField').style.display=this.value==='admin'?'':'none';
 });
 
-function doLogin(role,password){
-  let passStr = toEnglishDigits(String(password||'')).trim();
+async function doLogin(role,password){
   if(role==='admin'){
-    if(hashPw(passStr)!==db.adminPassword && hashPw(passStr)!==hashPw('admin')){
-      return {ok:false,msg:'رمز اشتباه است. (رمز پیش فرض: admin)'};
-    }
-    session={role:'admin'};return {ok:true};
+    let pw=toEnglishDigits(String(password||'')).trim();
+    try{
+      let token=await gs('verifyAdmin',pw);
+      if(!token)return {ok:false,msg:'رمز اشتباه است. (رمز پیش فرض: admin)'};
+      session={role:'admin',token};return {ok:true};
+    }catch(e){return {ok:false,msg:'خطا در اتصال به سرور.'}}
   }
   if(role.startsWith('unit:')){
     let id=Number(role.split(':')[1]);
@@ -451,23 +474,37 @@ function doLogin(role,password){
   return {ok:false,msg:'نقش نامعتبر'};
 }
 
-document.getElementById('loginForm').onsubmit=e=>{
-  e.preventDefault();let f=new FormData(e.target);
-  let res=doLogin(f.get('role'),f.get('password'));
+document.getElementById('loginForm').onsubmit=async e=>{
+  e.preventDefault();
+  let form=e.target,f=new FormData(form),btn=form.querySelector('.login-btn');
+  btn.disabled=true;
+  let res=await doLogin(f.get('role'),f.get('password'));
+  btn.disabled=false;
   let errEl=document.getElementById('loginError');
   if(!res.ok){errEl.textContent=res.msg;errEl.style.display='block';return}
-  errEl.style.display='none';sessionStorage.setItem(SESSION_KEY,JSON.stringify(session));showApp();
+  errEl.style.display='none';writeSession();showApp();
 };
-function logout(){if(!confirm('خارج می‌شوید؟'))return;sessionStorage.removeItem(SESSION_KEY);location.reload()}
+function logout(){
+  if(!confirm('خارج می‌شوید؟'))return;
+  clearSession();
+  let f=document.getElementById('loginForm');f.reset();
+  document.getElementById('loginRole').dispatchEvent(new Event('change'));
+  showLogin();
+}
 
-function changePassword(){
+async function changePassword(){
   let cur=prompt('رمز فعلی:');if(cur===null)return;
-  if(hashPw(toEnglishDigits(cur).trim())!==db.adminPassword && hashPw(toEnglishDigits(cur).trim())!==hashPw('admin')){alert('رمز فعلی اشتباه است.');return}
   let np=prompt('رمز جدید:');if(np===null)return;
-  if(!np.trim()){alert('خالی نیست.');return}
-  let cp=prompt('تکرار:');if(cp!==np){alert('یکسان نیستند.');return}
-  db.adminPassword=hashPw(toEnglishDigits(np).trim());log('تغییر رمز مدیر');save();
-  alert('✅ تغییر کرد.');
+  np=toEnglishDigits(np).trim();
+  if(!np){alert('رمز نمی‌تواند خالی باشد.');return}
+  let cp=prompt('تکرار رمز جدید:');if(cp===null)return;
+  if(toEnglishDigits(cp).trim()!==np){alert('رمزها یکسان نیستند.');return}
+  try{
+    let r=await gs('changePassword',session.token,toEnglishDigits(cur).trim(),np);
+    if(!r.ok){alert(r.msg);return}
+    log('تغییر رمز مدیر');await saveToDB();
+    alert('✅ رمز تغییر کرد.');
+  }catch(e){handleServerError(e)}
 }
 
 function applyRoleUI(){
@@ -714,7 +751,7 @@ function adjustFundBalance(fund){
   if(!Number.isFinite(actual)){alert('عدد معتبر.');return}
   let delta=actual-calc.closing;
   if(delta===0){alert('یکسان است.');return}
-  db.adjustments.push({id:Date.now(),fund,month:m,amount:delta,date:new Date().toISOString().slice(0,10)});
+  db.adjustments.push({id:Date.now(),fund,month:m,amount:delta,date:todayISO()});
   log(`اصلاح ${label} ${monthName(m)}`);save();alert('✅ انجام شد.');
 }
 function removeAdjustment(id){if(!confirm('حذف شود؟'))return;db.adjustments=db.adjustments.filter(a=>a.id!==id);log('حذف اصلاح');save()}
@@ -826,7 +863,7 @@ document.getElementById('paymentForm').onsubmit=e=>{
   db.payments.unshift({unit:f.get('unit'),kind:f.get('kind'),amount:amt,date,month,note:f.get('note')});
   log('ثبت '+f.get('kind')+' واحد '+f.get('unit'));
   e.target.reset();populateDatePickers();fillMonthDropdowns();
-  setDatePicker(e.target.querySelector('.date-row[data-date="date"]'),new Date().toISOString().slice(0,10));
+  setDatePicker(e.target.querySelector('.date-row[data-date="date"]'),todayISO());
   e.target.querySelector('[name="month"]').value=currentJalaliMonth();
   save();
 };
@@ -838,7 +875,7 @@ document.getElementById('expenseForm').onsubmit=e=>{
   db.expenses.unshift({category:f.get('category'),title:f.get('title'),amount:amt,date,month:monthFromDate(date),note:f.get('note')});
   log('هزینه: '+f.get('title'));
   e.target.reset();populateDatePickers();
-  setDatePicker(e.target.querySelector('.date-row[data-date="date"]'),new Date().toISOString().slice(0,10));
+  setDatePicker(e.target.querySelector('.date-row[data-date="date"]'),todayISO());
   save();
 };
 document.getElementById('noticeForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);db.notices.unshift({title:f.get('title'),body:f.get('body'),date:new Date().toLocaleDateString('fa-IR')});log('اطلاعیه');e.target.reset();save()};
@@ -852,36 +889,37 @@ function exportCSV(){
   let csv='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\n');
   let b=new Blob([csv],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='building8-report.csv';a.click();URL.revokeObjectURL(a.href);
 }
-function clearAllData(){
+async function clearAllData(){
   if(!confirm('⚠️ همه پاک می‌شود. مطمئن؟'))return;
   let inp=prompt('برای تأیید کلمه «حذف» را تایپ کنید:','');
   if(inp===null)return;
   if(inp.trim()!=='حذف'){alert('لغو شد.');return}
-  db=JSON.parse(JSON.stringify(defaults));
-  db.adminPassword=hashPw('admin');
-  saveToDB();
-  try{sessionStorage.removeItem(SESSION_KEY)}catch(_){}
-  alert('✅ پاک شد.');location.reload();
+  try{
+    await gs('resetAll',session.token);
+    clearSession();
+    alert('✅ پاک شد.');location.reload();
+  }catch(e){handleServerError(e)}
 }
 
 async function boot(){
   populateDatePickers();fillMonthDropdowns();enablePersianNumberInputs();
-  
+
+  // دریافت داده‌ها از سرور در لحظه لود
   await loadFromDB();
-  
+
   let rs=document.getElementById('loginRole');
   rs.innerHTML='<option value="admin">مدیر ساختمان</option>'+db.units.map(u=>`<option value="unit:${u.id}">واحد ${digits(u.id)}${u.owner?' — '+esc(u.owner):''}</option>`).join('');
   rs.dispatchEvent(new Event('change'));
-  
+
   if(session)showApp();else showLogin();
 
-  setInterval(async () => {
-    if(document.getElementById('loginOverlay').style.display === 'none') {
-      await loadFromDB();
-      render();
-      applyRoleUI();
+  // همگام‌سازی خودکار هر ۳۰ ثانیه (فقط اگر داده تغییر کرده باشد)
+  setInterval(async()=>{
+    if(!session||pendingSaves>0)return;
+    if(document.getElementById('loginOverlay').style.display==='none'){
+      if(await loadFromDB()){render();applyRoleUI()}
     }
-  }, 30000);
+  },30000);
 }
 boot();
 </script>
